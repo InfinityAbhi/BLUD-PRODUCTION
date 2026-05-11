@@ -65,7 +65,10 @@ export async function POST(request: NextRequest) {
       warnings,
     )
 
-    return NextResponse.json({ analysis })
+    return NextResponse.json({
+      analysis,
+      extractedResumeText: resumeText.slice(0, 20000),
+    })
   } catch (error) {
     console.error("Resume analysis failed:", error)
     return NextResponse.json(

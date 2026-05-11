@@ -709,10 +709,24 @@ export async function analyzeResumeForJob(
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    return fallbackAnalysis(input, [...warnings, `AI analysis unavailable; used deterministic fallback. ${message}`])
+    return fallbackAnalysis(input, [...warnings, `AI analysis is unavailable right now, so this report used the built-in ATS scorer. ${friendlyAiError(message)}`])
   }
 
   return fallback
+}
+
+function friendlyAiError(message: string): string {
+  if (/429|quota|credit|billing|prepayment/i.test(message)) {
+    return "The selected AI provider is out of credits or has hit a quota limit."
+  }
+  if (/api[_ -]?key|not configured/i.test(message)) {
+    return "No active AI provider key is configured."
+  }
+  if (/timeout|aborted/i.test(message)) {
+    return "The AI provider timed out before returning a full response."
+  }
+
+  return "The AI provider did not return a usable response."
 }
 
 export async function extractResumeTextFromFile(file?: {
