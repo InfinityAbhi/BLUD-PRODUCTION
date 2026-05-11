@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Plus, Calendar, Building, User, MessageSquare, AlertCircle, RefreshCw, ArrowUpRight } from "lucide-react"
+import { Loader2, Plus, Calendar, Building, User, MessageSquare, AlertCircle, RefreshCw, ArrowUpRight, Gauge } from "lucide-react"
 import CreateRoadmapForm from "@/components/create-roadmap-form"
 import { RoadmapViewer } from "@/components/roadmap-viewer"
 import { getSessionWithFallbacks, getSupabaseClient } from "@/lib/supabase-session-fix"
@@ -255,6 +255,12 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link href="/ats-score">
+              <Button variant="outline" className="border-[#cfd9d3] bg-white/70 text-[#223532] hover:bg-white">
+                <Gauge className="w-4 h-4" />
+                ATS Score
+              </Button>
+            </Link>
             <Link href="/chat">
               <Button variant="outline" className="border-[#cfd9d3] bg-white/70 text-[#223532] hover:bg-white">
                 <MessageSquare className="w-4 h-4" />

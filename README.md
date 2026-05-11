@@ -124,3 +124,6 @@ The generation endpoint uses `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do no
 - `lib/roadmap-ai.ts` - Gemini/OpenAI/Groq provider adapter
 - `components/create-roadmap-form.tsx` - roadmap creation UI
 - `components/roadmap-viewer.tsx` - generated roadmap viewer
+- `app/ats-score/page.tsx` - ATS score and resume-job fit UI
+- `app/api/analyze-resume/route.ts` - resume analysis endpoint
+- `lib/ats-analysis.ts` - ATS keyword scoring, AI analysis, and fallback logic

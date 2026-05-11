@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, BookOpenCheck, BriefcaseBusiness, Layers3, Sparkles } from "lucide-react"
+import { ArrowRight, BookOpenCheck, BriefcaseBusiness, Gauge, Layers3, Sparkles } from "lucide-react"
 import Head from "next/head"
 
 const previewPhases = [
@@ -63,6 +63,13 @@ export default function EnterPage() {
                   About
                 </Button>
                 <Button
+                  variant="ghost"
+                  onClick={() => (window.location.href = "/ats-score")}
+                  className="hidden text-[#526561] hover:bg-white/60 hover:text-[#10231f] md:inline-flex"
+                >
+                  ATS Score
+                </Button>
+                <Button
                   variant="outline"
                   onClick={() => (window.location.href = "/auth/login")}
                   className="hidden border-[#cfd9d3] bg-white/70 text-[#233b37] hover:bg-white sm:inline-flex"
@@ -108,10 +115,10 @@ export default function EnterPage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  onClick={() => (window.location.href = "/auth/signup")}
+                  onClick={() => (window.location.href = "/ats-score")}
                   className="h-12 rounded-md border-[#cbd8d1] bg-white/75 px-7 text-[#203632] hover:bg-white"
                 >
-                  Create account
+                  Check resume fit
                 </Button>
               </div>
             </div>
@@ -185,9 +192,10 @@ export default function EnterPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 py-12 md:grid-cols-3">
+            <div className="grid gap-3 py-12 md:grid-cols-2 lg:grid-cols-4">
               {[
                 [BriefcaseBusiness, "Job-specific", "Plans are shaped around the target role and company."],
+                [Gauge, "ATS scoring", "Compare a resume against a live job description before applying."],
                 [BookOpenCheck, "Source-backed", "Resources are deduped and matched to each phase."],
                 [Layers3, "Project-led", "Every plan includes build ideas and deliverables."],
               ].map(([Icon, title, text]) => {
