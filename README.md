@@ -7,7 +7,7 @@ Blud AI creates job-specific career roadmaps from a target role, company, and jo
 - Roadmap generation now uses a provider adapter instead of being hard-wired to Groq.
 - Resource selection now runs through a curation layer that extracts target skills, dedupes URLs, scores trusted sources, and can use Gemini grounded search when configured.
 - AI output is normalized before saving, so repeated URLs and hallucinated resources are rejected.
-- Supabase is the database source of truth; Vercel environment variables should hold all runtime keys.
+- Supabase is the database source of truth; Render environment variables should hold all runtime keys.
 
 ## Tech Stack
 
@@ -16,12 +16,12 @@ Blud AI creates job-specific career roadmaps from a target role, company, and jo
 - TypeScript
 - Tailwind CSS and shadcn/ui
 - Supabase Auth and Postgres
-- Vercel deployment
+- Render deployment
 - AI providers: Gemini, OpenAI, or Groq
 
 ## Environment Variables
 
-Set these in Vercel Project Settings -> Environment Variables.
+Set these in Render Dashboard -> your web service -> Environment.
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=
@@ -60,11 +60,38 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+## Render Deployment
+
+Deploy this project as a Render **Web Service**, not a Static Site. The app uses Next.js API routes for AI generation, Supabase writes, and chat endpoints, so it needs a Node server.
+
+Recommended settings:
+
+```bash
+Runtime: Node
+Build Command: npm ci --legacy-peer-deps && npm run build
+Start Command: npm run start -- --hostname 0.0.0.0 --port $PORT
+```
+
+This repo includes `render.yaml`, so Render can also create the service from a Blueprint. Secret values are declared with `sync: false`, which means you fill them in from the Render dashboard instead of committing them.
+
+After Render gives you a live URL, update Supabase Auth:
+
+```bash
+Site URL: https://your-render-service.onrender.com
+Redirect URL: https://your-render-service.onrender.com/auth/callback
+```
+
+Keep the local redirect URL too:
+
+```bash
+http://localhost:3000/auth/callback
+```
+
 ## Supabase
 
 Run the migration in `supabase/migrations/001_initial_schema.sql` in your Supabase project. The roadmap table stores role, company, job details, and the generated roadmap JSON.
 
-The generation endpoint uses `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do not expose that key in browser code.
+The generation endpoint uses `SUPABASE_SERVICE_ROLE_KEY` server-side only. Do not expose that key in browser code or commit it to GitHub.
 
 ## Roadmap Generation Flow
 
