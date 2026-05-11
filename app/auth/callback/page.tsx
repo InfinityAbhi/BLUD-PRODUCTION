@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2, AlertCircle } from "lucide-react"
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 export default function AuthCallbackPage() {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
@@ -28,12 +30,9 @@ export default function AuthCallbackPage() {
       const access_token = searchParams.get("access_token") || hashParams.get("access_token")
       const error_param = searchParams.get("error") || hashParams.get("error")
       const error_description = searchParams.get("error_description") || hashParams.get("error_description")
-      const state = searchParams.get("state") || hashParams.get("state")
-
       console.log("Auth params:", {
         code: code ? "Present" : "Missing",
         access_token: access_token ? "Present" : "Missing",
-        state: state ? "Present" : "Missing",
         error: error_param,
         error_description,
         searchParams: window.location.search,
@@ -48,55 +47,27 @@ export default function AuthCallbackPage() {
       const { createAuthClient } = await import("@/lib/supabase-auth-fix")
       const supabase = createAuthClient()
 
-      let sessionResult
+      let sessionResult: any
 
-      // Enhanced PKCE exchange with better error handling
       if (code) {
         setStatus("Exchanging authorization code...")
         console.log("🔑 Exchanging code for session...")
 
-        try {
-          // Method 1: Try exchangeCodeForSession (recommended)
-          sessionResult = await Promise.race([
-            supabase.auth.exchangeCodeForSession(code),
-            new Promise((_, reject) => setTimeout(() => reject(new Error("Code exchange timeout")), 10000)),
-          ])
+        sessionResult = await Promise.race([
+          supabase.auth.exchangeCodeForSession(code),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Code exchange timeout")), 10000)),
+        ])
 
-          if (sessionResult.error) {
-            console.warn("⚠️ exchangeCodeForSession failed, trying getSession...")
-
-            // Method 2: Fallback to getSession (for PKCE issues)
-            sessionResult = await supabase.auth.getSession()
-
-            if (!sessionResult.data.session) {
-              throw new Error(`PKCE exchange failed: ${sessionResult.error?.message || "No session created"}`)
-            }
-          }
-
-          console.log("✅ PKCE exchange successful")
-        } catch (pkceError) {
-          console.warn("⚠️ PKCE exchange failed:", pkceError)
-
-          // Method 3: Final fallback - getSessionFromUrl
-          console.log("🔄 Trying getSessionFromUrl fallback...")
-          sessionResult = await supabase.auth.getSessionFromUrl({
-            url: window.location.href,
-            storeSession: true,
-          })
-
-          if (sessionResult.error) {
-            throw new Error(`All session methods failed: ${sessionResult.error.message}`)
-          }
+        if (sessionResult.error) {
+          throw new Error(`Code exchange failed: ${sessionResult.error.message}`)
         }
       } else if (access_token) {
-        // Implicit flow with access token
         setStatus("Processing access token...")
         console.log("🎫 Processing implicit flow token...")
 
-        sessionResult = await supabase.auth.getSessionFromUrl({
-          url: window.location.href,
-          storeSession: true,
-        })
+        const refresh_token = searchParams.get("refresh_token") || hashParams.get("refresh_token")
+        if (!refresh_token) throw new Error("Missing refresh token in callback URL")
+        sessionResult = await supabase.auth.setSession({ access_token, refresh_token })
       } else {
         throw new Error("No authorization code or access token found in callback URL")
       }
@@ -106,11 +77,24 @@ export default function AuthCallbackPage() {
         throw new Error(`Failed to create session: ${sessionResult.error.message}`)
       }
 
-      if (!sessionResult.data.session?.user) {
+      let session = sessionResult.data.session
+
+      if (!session?.user) {
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          await wait(250)
+          const { data } = await supabase.auth.getSession()
+          if (data.session?.user) {
+            session = data.session
+            break
+          }
+        }
+      }
+
+      if (!session?.user) {
         throw new Error("No session created after authentication")
       }
 
-      const user = sessionResult.data.session.user
+      const user = session.user
       setStatus("Creating user profile...")
 
       console.log("👤 User authenticated:", user.email)
@@ -137,13 +121,9 @@ export default function AuthCallbackPage() {
       setStatus("Redirecting to dashboard...")
       console.log("🎉 Authentication complete, redirecting...")
 
-      // Clear the URL and redirect
-      window.history.replaceState({}, document.title, "/dashboard")
-
-      // Small delay to ensure state is updated
       setTimeout(() => {
-        window.location.href = "/dashboard"
-      }, 1000)
+        router.replace("/dashboard")
+      }, 500)
     } catch (err) {
       console.error("💥 Auth callback error:", err)
       setError(err.message || "Authentication failed")

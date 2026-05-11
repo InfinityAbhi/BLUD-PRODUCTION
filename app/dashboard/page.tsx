@@ -54,8 +54,9 @@ export default function Dashboard() {
       }
 
       if (!session?.user) {
-        addDebugLog("❌ No user session found")
-        throw new Error("No user session found. Please sign in again.")
+        addDebugLog("No user session found; redirecting to login.")
+        router.replace("/auth/login")
+        return
       }
 
       addDebugLog(`✅ User authenticated: ${session.user.email}`)
