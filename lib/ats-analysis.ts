@@ -401,14 +401,23 @@ function fallbackAnalysis(input: AtsAnalysisInput, warnings: string[] = []): Ats
 function normalizeKeywordItems(value: unknown): KeywordItem[] {
   return toArray<Record<string, unknown>>(value).slice(0, 18).map((item) => ({
     keyword: clean(item.keyword),
-    importance:
-      item.importance === "high" || item.importance === "medium" || item.importance === "low"
-        ? item.importance
-        : "medium",
+    importance: normalizeImportance(item.importance),
     evidence: clean(item.evidence),
     whyItMatters: clean(item.whyItMatters),
     suggestedPlacement: clean(item.suggestedPlacement),
   })).filter((item) => item.keyword)
+}
+
+function normalizeImportance(value: unknown): KeywordItem["importance"] {
+  return value === "high" || value === "medium" || value === "low" ? value : "medium"
+}
+
+function normalizePriority(value: unknown): RecommendationItem["priority"] {
+  return value === "high" || value === "medium" || value === "low" ? value : "medium"
+}
+
+function normalizeAtsStatus(value: unknown): "pass" | "needs-work" | "missing" {
+  return value === "pass" || value === "needs-work" || value === "missing" ? value : "needs-work"
 }
 
 function normalizeAnalysis(
@@ -459,8 +468,7 @@ function normalizeAnalysis(
     })).filter((item) => item.title) || fallback.weakPoints,
     changeRecommendations: toArray<Record<string, unknown>>(data.changeRecommendations).slice(0, 10).map((item) => ({
       section: clean(item.section) || "Resume",
-      priority:
-        item.priority === "high" || item.priority === "medium" || item.priority === "low" ? item.priority : "medium",
+      priority: normalizePriority(item.priority),
       currentIssue: clean(item.currentIssue),
       suggestedRewrite: clean(item.suggestedRewrite),
       keywordsToAdd: toArray<string>(item.keywordsToAdd).map(clean).filter(Boolean).slice(0, 8),
@@ -472,8 +480,7 @@ function normalizeAnalysis(
     })).filter((item) => item.after) || fallback.rewrittenBullets,
     atsChecks: toArray<Record<string, unknown>>(data.atsChecks).slice(0, 8).map((item) => ({
       label: clean(item.label),
-      status:
-        item.status === "pass" || item.status === "needs-work" || item.status === "missing" ? item.status : "needs-work",
+      status: normalizeAtsStatus(item.status),
       note: clean(item.note),
     })).filter((item) => item.label) || fallback.atsChecks,
     recruiterNotes: toArray<string>(data.recruiterNotes).map(clean).filter(Boolean).slice(0, 8),
@@ -715,11 +722,18 @@ export async function extractResumeTextFromFile(file?: {
 }): Promise<{ text: string; warning?: string }> {
   if (!file?.data) return { text: "" }
 
+  const localExtraction = await extractResumeTextLocally(file)
+  if (localExtraction.text && localExtraction.text.length >= 80) {
+    return localExtraction
+  }
+
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
     return {
-      text: "",
-      warning: "Resume upload requires GEMINI_API_KEY. Paste resume text instead, or configure Gemini on Render.",
+      text: localExtraction.text,
+      warning:
+        localExtraction.warning ||
+        "Could not extract enough text from this resume file. Paste resume text instead, or configure Gemini on Render for scanned PDFs and image resumes.",
     }
   }
 
@@ -763,14 +777,146 @@ export async function extractResumeTextFromFile(file?: {
   if (!response.ok) {
     const errorText = await response.text()
     return {
-      text: "",
-      warning: `Resume extraction failed: ${response.status} ${errorText.slice(0, 160)}`,
+      text: localExtraction.text,
+      warning: [
+        localExtraction.warning,
+        `Gemini resume extraction failed: ${response.status} ${errorText.slice(0, 160)}`,
+      ]
+        .filter(Boolean)
+        .join(" "),
     }
   }
 
   const data = (await response.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
   }
-  const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("\n").trim() || ""
-  return { text: text.slice(0, 18000) }
+  const text = cleanExtractedResumeText(
+    data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("\n") || "",
+  )
+
+  if (text) {
+    return {
+      text: text.slice(0, 18000),
+      warning: localExtraction.warning,
+    }
+  }
+
+  return {
+    text: localExtraction.text,
+    warning:
+      localExtraction.warning ||
+      "Gemini did not return readable resume text. Paste resume text or upload a text-based PDF/DOCX.",
+  }
+}
+
+async function extractResumeTextLocally(file: {
+  name?: string
+  type?: string
+  data?: string
+}): Promise<{ text: string; warning?: string }> {
+  const name = (file.name || "").toLowerCase()
+  const type = (file.type || "").toLowerCase()
+  const buffer = Buffer.from(file.data || "", "base64")
+
+  if (!buffer.length) {
+    return { text: "", warning: "The uploaded resume file was empty." }
+  }
+
+  if (type.includes("pdf") || name.endsWith(".pdf")) {
+    return extractPdfText(buffer)
+  }
+
+  if (
+    type.includes("wordprocessingml.document") ||
+    type.includes("msword") ||
+    name.endsWith(".docx")
+  ) {
+    if (!name.endsWith(".docx") && !type.includes("wordprocessingml.document")) {
+      return {
+        text: "",
+        warning: "Legacy .doc files cannot be read locally. Upload a DOCX/PDF version or paste the resume text.",
+      }
+    }
+
+    return extractDocxText(buffer)
+  }
+
+  if (type.startsWith("image/")) {
+    return {
+      text: "",
+      warning: "Image resumes require Gemini extraction. Paste resume text if Gemini is not configured.",
+    }
+  }
+
+  return {
+    text: "",
+    warning: "This resume file type is not readable locally. Upload PDF/DOCX/TXT or paste resume text.",
+  }
+}
+
+async function extractPdfText(buffer: Buffer): Promise<{ text: string; warning?: string }> {
+  try {
+    const { PDFParse } = await import("pdf-parse")
+    const parser = new PDFParse({ data: buffer })
+
+    try {
+      const result = await parser.getText()
+      const text = cleanExtractedResumeText(result.text || "")
+
+      if (text.length >= 80) {
+        return { text: text.slice(0, 18000) }
+      }
+
+      return {
+        text: text.slice(0, 18000),
+        warning:
+          "The PDF was uploaded, but very little selectable text was found. If it is a scanned PDF, paste the resume text or configure Gemini extraction.",
+      }
+    } finally {
+      await parser.destroy()
+    }
+  } catch (error) {
+    return {
+      text: "",
+      warning: `PDF text extraction failed: ${error instanceof Error ? error.message : String(error)}`,
+    }
+  }
+}
+
+async function extractDocxText(buffer: Buffer): Promise<{ text: string; warning?: string }> {
+  try {
+    const mammoth = await import("mammoth")
+    const result = await mammoth.extractRawText({ buffer })
+    const text = cleanExtractedResumeText(result.value || "")
+    const warning = result.messages?.length
+      ? `DOCX text extraction completed with warnings: ${result.messages
+          .map((message) => message.message)
+          .filter(Boolean)
+          .slice(0, 2)
+          .join("; ")}`
+      : undefined
+
+    if (text.length >= 80) {
+      return { text: text.slice(0, 18000), warning }
+    }
+
+    return {
+      text: text.slice(0, 18000),
+      warning: warning || "The DOCX was uploaded, but very little readable text was found.",
+    }
+  } catch (error) {
+    return {
+      text: "",
+      warning: `DOCX text extraction failed: ${error instanceof Error ? error.message : String(error)}`,
+    }
+  }
+}
+
+function cleanExtractedResumeText(text: string): string {
+  return text
+    .replace(/\r/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim()
 }

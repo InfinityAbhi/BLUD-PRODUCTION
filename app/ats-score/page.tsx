@@ -145,7 +145,10 @@ export default function AtsScorePage() {
       })
 
       const data = await response.json()
-      if (!response.ok) throw new Error(data.error || "Resume analysis failed.")
+      if (!response.ok) {
+        const warnings = Array.isArray(data.warnings) && data.warnings.length ? ` ${data.warnings.join(" ")}` : ""
+        throw new Error(`${data.error || "Resume analysis failed."}${warnings}`)
+      }
       setAnalysis(data.analysis)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Resume analysis failed.")
@@ -261,7 +264,9 @@ export default function AtsScorePage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-[#10231f]">Upload resume</p>
-                      <p className="text-xs text-[#61746f]">PDF, DOCX, text, or image. Pasted text also works.</p>
+                      <p className="text-xs text-[#61746f]">
+                        PDF, DOCX, or text. Scanned/image resumes need Gemini or pasted text.
+                      </p>
                     </div>
                   </div>
                   <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-[#cfd9d3] bg-white px-4 py-2 text-sm font-medium text-[#223532] hover:bg-[#f7f8f4]">
@@ -275,9 +280,17 @@ export default function AtsScorePage() {
                   </label>
                 </div>
                 {resumeFileName && (
-                  <div className="mt-3 flex items-center gap-2 text-sm text-[#526561]">
-                    <FileText className="h-4 w-4" />
-                    {resumeFileName}
+                  <div className="mt-3 space-y-1">
+                    <div className="flex items-center gap-2 text-sm text-[#526561]">
+                      <FileText className="h-4 w-4" />
+                      {resumeFileName}
+                    </div>
+                    {resumeFile && (
+                      <p className="text-xs leading-5 text-[#61746f]">
+                        Text-based PDFs and DOCX files are read automatically. Paste resume text if this file is
+                        scanned.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

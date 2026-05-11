@@ -42,9 +42,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (!resumeText) {
+      const uploadedFileName = clean(body.resumeFile?.name)
+
       return NextResponse.json(
         {
-          error: "Resume text is required. Paste resume text or upload a resume file that can be read by Gemini.",
+          error: uploadedFileName
+            ? `We could not read enough text from "${uploadedFileName}". Paste the resume text or upload a text-based PDF/DOCX.`
+            : "Resume text is required. Paste resume text or upload a text-based PDF/DOCX.",
           warnings,
         },
         { status: 400 },

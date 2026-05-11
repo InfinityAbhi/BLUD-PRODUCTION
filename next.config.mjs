@@ -6,6 +6,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingRoot: __dirname,
+  serverExternalPackages: ["pdf-parse", "mammoth"],
   eslint: {
     ignoreDuringBuilds: true,
   },
