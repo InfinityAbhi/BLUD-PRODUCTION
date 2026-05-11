@@ -63,7 +63,7 @@ function uniqueKeywords(items: AtsKeywordItem[]) {
 
 function keywordButtonClass(type: "matched" | "missing" | "weak", isActive: boolean) {
   const base =
-    "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#197568]/25"
+    "whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#197568]/25"
   if (isActive) return `${base} border-[#197568] bg-[#197568] text-white shadow-sm`
   if (type === "matched") return `${base} border-[#cfe2d8] bg-[#f4faf7] text-[#197568] hover:bg-[#e7f2ed]`
   if (type === "missing") return `${base} border-[#e5c4bc] bg-[#fbf0ed] text-[#9a3f32] hover:bg-[#f8e8e4]`
@@ -188,16 +188,17 @@ export default function AtsResultsPage() {
       iconClass: "text-[#8f5a1e]",
     },
   ]
+  const pageShell = "mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-8 2xl:px-10"
 
   return (
     <main className="blud-page blud-soft-bg blud-grid-bg min-h-screen">
       <div className="border-b border-[#dfe6dd]/80 bg-[#f9fbf7]/90 backdrop-blur-xl">
-        <div className="blud-shell flex h-16 items-center justify-between">
+        <div className={`${pageShell} flex h-16 items-center justify-between`}>
           <Link href="/" className="flex items-center gap-3">
             <img src="/blud-logo.png" alt="Blud AI" className="h-9 w-9 rounded-md object-contain" />
             <span className="text-sm font-semibold tracking-wide text-[#172b27]">Blud AI</span>
           </Link>
-          <Button asChild variant="outline" className="border-[#cfd9d3] bg-white text-[#223532]">
+          <Button asChild variant="outline" className="whitespace-nowrap border-[#cfd9d3] bg-white text-[#223532]">
             <Link href="/ats-score">
               <RotateCcw className="h-4 w-4" />
               New Analysis
@@ -206,10 +207,10 @@ export default function AtsResultsPage() {
         </div>
       </div>
 
-      <div className="blud-shell py-10">
+      <div className={`${pageShell} py-8`}>
         <Link
           href="/ats-score"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#526561] transition-colors hover:text-[#123b35]"
+          className="mb-8 inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#526561] transition-colors hover:text-[#123b35]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to ATS Input
@@ -226,8 +227,8 @@ export default function AtsResultsPage() {
           </div>
         ) : null}
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-stretch">
-          <div>
+        <section className="blud-fade-up grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[minmax(0,1fr)_320px] lg:items-stretch">
+          <div className="min-w-0">
             <span className="blud-badge">
               <Target className="h-3.5 w-3.5 text-[#197568]" />
               ATS Match Report
@@ -236,10 +237,10 @@ export default function AtsResultsPage() {
               {payload.role || "Target Role"}
               {payload.company ? ` at ${payload.company}` : ""}
             </h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-[#526561]">{analysis.summary}</p>
+            <p className="mt-4 max-w-5xl text-base leading-7 text-[#526561]">{analysis.summary}</p>
           </div>
 
-          <Card className="border-[#dfe6dd] bg-white/90 shadow-[0_18px_60px_rgba(23,43,39,0.08)]">
+          <Card className="blud-card-motion border-[#dfe6dd] bg-white/90 shadow-[0_18px_60px_rgba(23,43,39,0.08)]">
             <CardContent className="p-6 text-center">
               <div
                 className="mx-auto flex h-36 w-36 items-center justify-center rounded-full"
@@ -264,20 +265,20 @@ export default function AtsResultsPage() {
           </Card>
         </section>
 
-        <section className="mt-8 grid gap-6 xl:grid-cols-[1fr_0.92fr]">
+        <section className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(430px,0.75fr)] 2xl:grid-cols-[minmax(0,1.75fr)_minmax(560px,0.9fr)]">
           <div className="space-y-6">
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 2xl:grid-cols-3">
               {keywordGroups.map(({ title, type, icon: Icon, items, iconClass }) => (
-                <Card key={title} className="border-[#dfe6dd] bg-white/90">
+                <Card key={title} className="blud-card-motion blud-fade-up blud-delay-1 border-[#dfe6dd] bg-white/90">
                   <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-base text-[#10231f]">
+                    <CardTitle className="flex items-center gap-2 text-lg text-[#10231f]">
                       <Icon className={`h-4 w-4 ${iconClass}`} />
                       {title}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     {items.length ? (
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2.5">
                         {items.map((item) => (
                           <button
                             key={`${type}-${item.keyword}`}
@@ -297,8 +298,8 @@ export default function AtsResultsPage() {
               ))}
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="border-[#dfe6dd] bg-white/90">
+            <div className="grid gap-6 xl:grid-cols-2">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="text-[#10231f]">Strong Points</CardTitle>
                 </CardHeader>
@@ -313,7 +314,7 @@ export default function AtsResultsPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#dfe6dd] bg-white/90">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="text-[#10231f]">Weak Points</CardTitle>
                 </CardHeader>
@@ -329,14 +330,14 @@ export default function AtsResultsPage() {
               </Card>
             </div>
 
-            <Card className="border-[#dfe6dd] bg-white/90">
+            <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-[#10231f]">
                   <ClipboardCheck className="h-5 w-5 text-[#197568]" />
                   Changes Needed
                 </CardTitle>
               </CardHeader>
-              <CardContent className="grid gap-4 lg:grid-cols-2">
+              <CardContent className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
                 {analysis.changeRecommendations.map((item, index) => (
                   <div key={`${item.section}-${index}`} className="rounded-md border border-[#dfe6dd] bg-[#fbfcf9] p-4">
                     <div className="flex items-center justify-between gap-3">
@@ -359,8 +360,8 @@ export default function AtsResultsPage() {
               </CardContent>
             </Card>
 
-            <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-              <Card className="border-[#dfe6dd] bg-white/90">
+            <div className="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="text-[#10231f]">Suggested Bullet Rewrites</CardTitle>
                 </CardHeader>
@@ -383,7 +384,7 @@ export default function AtsResultsPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#dfe6dd] bg-white/90">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-[#10231f]">
                     <Gauge className="h-5 w-5 text-[#197568]" />
@@ -404,8 +405,8 @@ export default function AtsResultsPage() {
               </Card>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="border-[#dfe6dd] bg-white/90">
+            <div className="grid gap-6 xl:grid-cols-2">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="text-[#10231f]">Next Steps</CardTitle>
                 </CardHeader>
@@ -419,7 +420,7 @@ export default function AtsResultsPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-[#dfe6dd] bg-white/90">
+              <Card className="blud-card-motion border-[#dfe6dd] bg-white/90">
                 <CardHeader>
                   <CardTitle className="text-[#10231f]">Recruiter Notes</CardTitle>
                 </CardHeader>
@@ -435,7 +436,7 @@ export default function AtsResultsPage() {
           </div>
 
           <aside className="xl:sticky xl:top-24 xl:self-start">
-            <Card className="border-[#dfe6dd] bg-white/95 shadow-[0_18px_60px_rgba(23,43,39,0.08)]">
+            <Card className="blud-fade-up blud-delay-2 border-[#dfe6dd] bg-white/95 shadow-[0_18px_60px_rgba(23,43,39,0.08)]">
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -467,14 +468,14 @@ export default function AtsResultsPage() {
                     <button
                       type="button"
                       onClick={() => setActiveKeyword("")}
-                      className="rounded-full border border-[#197568] bg-[#197568] px-3 py-1 text-xs font-medium text-white"
+                      className="whitespace-nowrap rounded-full border border-[#197568] bg-[#197568] px-3 py-1 text-xs font-medium text-white"
                     >
                       {activeKeyword}
                     </button>
                   </div>
                 ) : null}
-                <div className="max-h-[74vh] overflow-auto rounded-md border border-[#dfe6dd] bg-[#fbfcf9] p-4">
-                  <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-[#223532]"><HighlightedResume text={resumeText || "No readable resume text was returned."} keyword={activeKeyword} /></pre>
+                <div className="max-h-[76vh] overflow-auto rounded-md border border-[#dfe6dd] bg-[#fbfcf9] p-5">
+                  <pre className="whitespace-pre-wrap break-words font-sans text-[15px] leading-8 text-[#223532]"><HighlightedResume text={resumeText || "No readable resume text was returned."} keyword={activeKeyword} /></pre>
                 </div>
               </CardContent>
             </Card>

@@ -7,6 +7,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   ClipboardCheck,
   FileText,
   Gauge,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ATS_RESULT_STORAGE_KEY, type AtsResultPayload } from "@/lib/ats-types"
@@ -39,6 +40,12 @@ function fileToPayload(file: File): Promise<{ name: string; type: string; data: 
     reader.readAsDataURL(file)
   })
 }
+
+const scoreSteps = [
+  [Gauge, "Score", "Job-specific ATS match"],
+  [Search, "Locate", "Matched and missing keywords"],
+  [ClipboardCheck, "Improve", "Concrete changes to apply"],
+]
 
 export default function AtsScorePage() {
   const router = useRouter()
@@ -122,16 +129,16 @@ export default function AtsScorePage() {
   return (
     <main className="blud-page blud-soft-bg blud-grid-bg min-h-screen">
       <div className="border-b border-[#dfe6dd]/80 bg-[#f9fbf7]/90 backdrop-blur-xl">
-        <div className="blud-shell flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <img src="/blud-logo.png" alt="Blud AI" className="h-9 w-9 rounded-md object-contain" />
-            <span className="text-sm font-semibold tracking-wide text-[#172b27]">Blud AI</span>
+        <div className="blud-wide-shell flex h-16 items-center justify-between">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <img src="/blud-logo.png" alt="Blud AI" className="h-9 w-9 shrink-0 rounded-md object-contain" />
+            <span className="whitespace-nowrap text-sm font-semibold tracking-wide text-[#172b27]">Blud AI</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/" className="hidden text-sm font-medium text-[#526561] hover:text-[#10231f] sm:inline-flex">
+          <div className="flex shrink-0 items-center gap-3">
+            <Link href="/" className="hidden whitespace-nowrap text-sm font-medium text-[#526561] hover:text-[#10231f] sm:inline-flex">
               Home
             </Link>
-            <Button asChild className="blud-action">
+            <Button asChild className="blud-action h-10 px-5">
               <Link href="/auth/signup">
                 Get Started
                 <ArrowRight className="h-4 w-4" />
@@ -141,148 +148,179 @@ export default function AtsScorePage() {
         </div>
       </div>
 
-      <div className="blud-shell py-10">
+      <div className="blud-wide-shell py-8 lg:py-10">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#526561] transition-colors hover:text-[#123b35]"
+          className="mb-7 inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#526561] transition-colors hover:text-[#123b35]"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4 shrink-0" />
           Back to Home
         </Link>
 
-        <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-          <div>
-            <span className="blud-badge">
-              <Sparkles className="h-3.5 w-3.5 text-[#197568]" />
-              ATS Score for One Exact Job
-            </span>
-            <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.03] tracking-tight text-[#10201d]">
-              Check How Well Your Resume Matches the Role.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-[#526561]">
-              Upload or paste your resume, add a job description, and get a focused ATS report with keyword gaps,
-              strong points, weak points, and rewrite recommendations.
-            </p>
+        <section className="blud-fade-up">
+          <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.42fr)] xl:items-end">
+            <div className="min-w-0">
+              <span className="blud-badge whitespace-nowrap">
+                <Sparkles className="h-3.5 w-3.5 text-[#197568]" />
+                ATS Score for One Exact Job
+              </span>
+              <h1 className="mt-5 max-w-[1320px] text-balance text-[clamp(2.8rem,4.9vw,6.2rem)] font-semibold leading-[0.98] tracking-tight text-[#10201d]">
+                See How Your Resume Matches the Role.
+              </h1>
+              <p className="mt-5 max-w-[980px] text-lg leading-8 text-[#526561]">
+                Build a full ATS report with extracted resume text, keyword highlighting, missing skills, weak points,
+                strong points, and rewrite recommendations for the exact job description.
+              </p>
+            </div>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {[
-                [Gauge, "Resume Score", "Job-specific fit score"],
-                [Search, "Keyword Gaps", "Matched, missing, and weak"],
-                [ClipboardCheck, "Changes Needed", "Specific rewrite guidance"],
-              ].map(([Icon, title, text]) => {
-                const FeatureIcon = Icon as typeof Gauge
+            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+              {scoreSteps.map(([Icon, title, text], index) => {
+                const StepIcon = Icon as typeof Gauge
                 return (
-                  <div key={title as string} className="rounded-md border border-[#dfe6dd] bg-white/75 p-4">
-                    <FeatureIcon className="h-5 w-5 text-[#197568]" />
-                    <p className="mt-4 text-sm font-semibold text-[#172b27]">{title as string}</p>
-                    <p className="mt-1 text-xs leading-5 text-[#61746f]">{text as string}</p>
+                  <div
+                    key={title as string}
+                    className={`blud-card-motion blud-fade-up blud-delay-${Math.min(index + 1, 3)} flex items-center gap-4 rounded-md border border-[#dfe6dd] bg-white/82 p-4`}
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e7f2ed]">
+                      <StepIcon className="h-5 w-5 text-[#197568]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="whitespace-nowrap text-sm font-semibold text-[#172b27]">{title as string}</p>
+                      <p className="mt-1 text-sm leading-5 text-[#61746f]">{text as string}</p>
+                    </div>
                   </div>
                 )
               })}
             </div>
           </div>
+        </section>
 
-          <Card className="border-[#dfe6dd] bg-white/90 shadow-[0_18px_60px_rgba(23,43,39,0.08)]">
-            <CardHeader>
-              <CardTitle className="text-[#10231f]">Resume and Job Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
+        <Card className="blud-fade-up blud-delay-1 mt-8 overflow-hidden border-[#dfe6dd] bg-white/95 shadow-[0_28px_90px_rgba(23,43,39,0.12)]">
+          <CardContent className="p-0">
+            <div className="border-b border-[#dfe6dd] bg-[#fbfcf9] px-6 py-5 lg:px-8">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <label className="text-sm font-medium text-[#35504b]">Target Role</label>
-                  <Input
-                    value={role}
-                    onChange={(event) => setRole(event.target.value)}
-                    placeholder="AI Product Manager"
-                    className="mt-2 border-[#cfd9d3] bg-white"
-                  />
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#197568]">Resume Analyzer</p>
+                  <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#10231f]">Resume and Job Details</h2>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-[#35504b]">Company</label>
-                  <Input
-                    value={company}
-                    onChange={(event) => setCompany(event.target.value)}
-                    placeholder="Target Company"
-                    className="mt-2 border-[#cfd9d3] bg-white"
-                  />
+                <div className="flex flex-wrap gap-3">
+                  {["PDF/DOCX extraction", "Resume highlighting", "Job-specific scoring"].map((item) => (
+                    <div
+                      key={item}
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d6e1d8] bg-[#eef4ee] px-3 py-1 text-xs font-medium text-[#197568]"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {item}
+                    </div>
+                  ))}
                 </div>
               </div>
+            </div>
 
-              <div>
-                <label className="text-sm font-medium text-[#35504b]">Job Description</label>
-                <Textarea
-                  value={jobDescription}
-                  onChange={(event) => setJobDescription(event.target.value)}
-                  placeholder="Paste the full job description here..."
-                  className="mt-2 min-h-44 border-[#cfd9d3] bg-white"
-                />
-              </div>
-
-              <div className="rounded-md border border-dashed border-[#cfd9d3] bg-[#f9fbf7] p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#e7f2ed]">
-                      <Upload className="h-5 w-5 text-[#197568]" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-[#10231f]">Upload Resume</p>
-                      <p className="text-xs text-[#61746f]">
-                        PDF, DOCX, or text. Scanned/image resumes need Gemini or pasted text.
-                      </p>
-                    </div>
-                  </div>
-                  <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-[#cfd9d3] bg-white px-4 py-2 text-sm font-medium text-[#223532] hover:bg-[#f7f8f4]">
-                    Choose File
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,.txt,.md,image/*"
-                      className="sr-only"
-                      onChange={(event) => handleFileChange(event.target.files?.[0])}
+            <div className="grid gap-0 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+              <div className="space-y-5 border-b border-[#dfe6dd] p-6 lg:p-8 xl:border-b-0 xl:border-r">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)]">
+                  <div className="min-w-0">
+                    <label className="text-sm font-medium text-[#35504b]">Target Role</label>
+                    <Input
+                      value={role}
+                      onChange={(event) => setRole(event.target.value)}
+                      placeholder="AI Product Manager"
+                      className="blud-control mt-2"
                     />
-                  </label>
+                  </div>
+                  <div className="min-w-0">
+                    <label className="text-sm font-medium text-[#35504b]">Company</label>
+                    <Input
+                      value={company}
+                      onChange={(event) => setCompany(event.target.value)}
+                      placeholder="Target Company"
+                      className="blud-control mt-2"
+                    />
+                  </div>
                 </div>
-                {resumeFileName && (
-                  <div className="mt-3 space-y-1">
-                    <div className="flex items-center gap-2 text-sm text-[#526561]">
-                      <FileText className="h-4 w-4" />
-                      {resumeFileName}
+
+                <div>
+                  <label className="text-sm font-medium text-[#35504b]">Job Description</label>
+                  <Textarea
+                    value={jobDescription}
+                    onChange={(event) => setJobDescription(event.target.value)}
+                    placeholder="Paste the full job description here..."
+                    className="blud-control mt-2 min-h-[360px] resize-y xl:min-h-[430px]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-5 p-6 lg:p-8">
+                <div className="rounded-md border border-dashed border-[#cfd9d3] bg-[#f9fbf7] p-4">
+                  <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#e7f2ed]">
+                        <Upload className="h-5 w-5 text-[#197568]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="whitespace-nowrap text-sm font-semibold text-[#10231f]">Upload Resume</p>
+                        <p className="mt-1 text-sm leading-6 text-[#61746f]">
+                          PDF, DOCX, or text. Scanned/image resumes need Gemini or pasted text.
+                        </p>
+                      </div>
                     </div>
-                    {resumeFile && (
-                      <p className="text-xs leading-5 text-[#61746f]">
-                        Text-based PDFs and DOCX files are read automatically. Paste resume text if the file is
-                        scanned.
-                      </p>
-                    )}
+                    <label className="inline-flex h-12 min-w-[132px] cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[#cfd9d3] bg-white px-5 text-sm font-semibold text-[#223532] shadow-sm transition-colors hover:bg-[#f7f8f4]">
+                      Choose File
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx,.txt,.md,image/*"
+                        className="sr-only"
+                        onChange={(event) => handleFileChange(event.target.files?.[0])}
+                      />
+                    </label>
+                  </div>
+                  {resumeFileName && (
+                    <div className="mt-4 rounded-md border border-[#dfe6dd] bg-white p-3">
+                      <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-[#526561]">
+                        <FileText className="h-4 w-4 shrink-0" />
+                        <span className="min-w-0 truncate">{resumeFileName}</span>
+                      </div>
+                      {resumeFile && (
+                        <p className="mt-2 text-xs leading-5 text-[#61746f]">
+                          Text-based PDFs and DOCX files are read automatically. Paste resume text if the file is scanned.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-[#35504b]">Resume Text</label>
+                  <Textarea
+                    value={resumeText}
+                    onChange={(event) => setResumeText(event.target.value)}
+                    placeholder="Paste your resume text here. This is optional if you upload a readable PDF or DOCX."
+                    className="blud-control mt-2 min-h-[315px] resize-y xl:min-h-[375px]"
+                  />
+                </div>
+
+                {error && (
+                  <div className="rounded-md border border-[#e5c4bc] bg-[#f8e8e4] p-3 text-sm leading-6 text-[#9a3f32]">
+                    <div className="flex gap-2">
+                      <AlertCircle className="mt-1 h-4 w-4 shrink-0" />
+                      {error}
+                    </div>
                   </div>
                 )}
+
+                <Button
+                  onClick={handleAnalyze}
+                  disabled={loading || !canSubmit}
+                  className="h-14 min-h-14 w-full whitespace-nowrap rounded-md bg-[#123b35] text-base font-semibold text-white shadow-[0_18px_40px_rgba(18,59,53,0.22)] transition-all hover:-translate-y-0.5 hover:bg-[#0d2d28] disabled:translate-y-0 disabled:opacity-55"
+                >
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+                  {loading ? "Analyzing Resume..." : "Analyze ATS Fit"}
+                </Button>
               </div>
-
-              <div>
-                <label className="text-sm font-medium text-[#35504b]">Resume Text</label>
-                <Textarea
-                  value={resumeText}
-                  onChange={(event) => setResumeText(event.target.value)}
-                  placeholder="Paste your resume text here. This is optional if you upload a readable PDF or DOCX."
-                  className="mt-2 min-h-40 border-[#cfd9d3] bg-white"
-                />
-              </div>
-
-              {error && (
-                <div className="rounded-md border border-[#e5c4bc] bg-[#f8e8e4] p-3 text-sm text-[#9a3f32]">
-                  <div className="flex gap-2">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    {error}
-                  </div>
-                </div>
-              )}
-
-              <Button onClick={handleAnalyze} disabled={loading || !canSubmit} className="h-12 w-full blud-action">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
-                {loading ? "Analyzing Resume..." : "Analyze ATS Fit"}
-              </Button>
-            </CardContent>
-          </Card>
-        </section>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </main>
   )
