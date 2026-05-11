@@ -7,6 +7,7 @@ import { AuthProvider } from "@/components/auth-provider"
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bludai.app"),
   title: "Blud AI - Career Roadmap Generator",
   description:
     "AI-powered personalized career roadmaps. Get step-by-step guidance, curated resources, and portfolio projects tailored to your dream job.",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Blud AI - Career Roadmap Generator",
     description: "Transform your career journey with AI-powered personalized roadmaps",
-    url: "https://bludai.com",
+    url: "https://bludai.app",
     siteName: "Blud AI",
     images: [
       {

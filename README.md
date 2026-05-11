@@ -77,15 +77,29 @@ This repo includes `render.yaml`, so Render can also create the service from a B
 After Render gives you a live URL, update Supabase Auth:
 
 ```bash
-Site URL: https://your-render-service.onrender.com
-Redirect URL: https://your-render-service.onrender.com/auth/callback
+Site URL: https://bludai.app
+Redirect URL: https://bludai.app/auth/callback
 ```
 
-Keep the local redirect URL too:
+Keep the Render and local redirect URLs too:
 
 ```bash
+https://your-render-service.onrender.com/auth/callback
 http://localhost:3000/auth/callback
 ```
+
+### Custom Domain
+
+In Render, add `bludai.app` as the custom domain for the web service. Render will also add `www.bludai.app` and redirect it to the root domain.
+
+In GoDaddy DNS, use the exact DNS targets Render shows. The typical setup is:
+
+```bash
+A      @      216.24.57.1
+CNAME  www    your-render-service.onrender.com
+```
+
+Remove conflicting `A`, `AAAA`, `CNAME`, parking, or forwarding records for the website host. Keep unrelated email records such as `MX`, `TXT`, SPF, DKIM, and DMARC.
 
 ## Supabase
 
