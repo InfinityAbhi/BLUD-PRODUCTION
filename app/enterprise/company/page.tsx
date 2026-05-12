@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, ClipboardCheck, Gauge, ShieldCheck } from "lucide-react"
+import { ArrowLeft, BriefcaseBusiness, ClipboardCheck, Gauge, ShieldCheck } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { companyWorkflow } from "@/lib/enterprise"
 
 export const metadata: Metadata = {
@@ -67,14 +66,9 @@ export default function CompanyEnterprisePage() {
           <div className="grid border-b border-[#dfe6dd] bg-[#fbfcf9] p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#61746f]">Application Pipeline</p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#10201d]">Company Admin Console</h2>
+              <h2 className="mt-2 text-2xl font-semibold text-[#10201d]">Company Hiring Pipeline</h2>
             </div>
-            <Button asChild className="mt-4 rounded-md bg-[#123b35] text-white hover:bg-[#0d2d28] lg:mt-0">
-              <Link href="/enterprise/admin">
-                Open Admin Preview
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            <p className="mt-4 text-sm font-medium text-[#526561] lg:mt-0">Private controls require approved access.</p>
           </div>
           <div className="grid gap-0 lg:grid-cols-4">
             {[
@@ -96,4 +90,3 @@ export default function CompanyEnterprisePage() {
     </main>
   )
 }
-

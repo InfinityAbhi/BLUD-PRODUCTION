@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Building2, GraduationCap, ShieldCheck } from "lucide-react"
+import { Building2, GraduationCap, ShieldCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { enterpriseModules, enterpriseRoles } from "@/lib/enterprise"
+import { enterpriseModules } from "@/lib/enterprise"
 
 export const metadata: Metadata = {
   title: "Enterprise - Blud AI",
@@ -25,10 +25,7 @@ export default function EnterprisePage() {
                 ATS Score
               </Link>
               <Button asChild className="blud-action">
-                <Link href="/enterprise/admin">
-                  Admin Preview
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                <Link href="/auth/login">Sign In</Link>
               </Button>
             </div>
           </div>
@@ -52,9 +49,9 @@ export default function EnterprisePage() {
 
             <div className="blud-fade-up blud-delay-1 grid gap-3">
               {[
-                ["Platform Owner", "Global control over enterprise tenants and admins"],
-                ["University Admin", "Templates, domains, students, and subscriptions"],
-                ["Company Admin", "Jobs, exams, thresholds, and candidate pipelines"],
+                ["University Programs", "Student access, resume templates, and institution subscriptions"],
+                ["Company Programs", "Job tracks, roadmap requirements, exams, and shortlists"],
+                ["Private Operations", "Administrative controls are restricted to approved BLUD operators"],
               ].map(([title, text]) => (
                 <div key={title} className="blud-card-motion rounded-md border border-[#dfe6dd] bg-white/82 p-5">
                   <p className="text-sm font-semibold text-[#172b27]">{title}</p>
@@ -93,28 +90,6 @@ export default function EnterprisePage() {
             ))}
           </div>
 
-          <section className="mt-10 rounded-md border border-[#dfe6dd] bg-[#10231f] p-6 text-white shadow-[0_24px_90px_rgba(23,43,39,0.16)] lg:p-8">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start">
-              <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-[#cde8df]">
-                  <BadgeCheck className="h-3.5 w-3.5" />
-                  Permission Model
-                </span>
-                <h2 className="mt-5 max-w-xl text-3xl font-semibold leading-tight">Admin hierarchy for the test build.</h2>
-              </div>
-              <div className="grid gap-3 md:grid-cols-3">
-                {enterpriseRoles.map(({ title, badge, description, icon: Icon }) => (
-                  <div key={title} className="rounded-md border border-white/10 bg-white/[0.07] p-5">
-                    <Icon className="h-5 w-5 text-[#9ed6c9]" />
-                    <p className="mt-4 text-sm font-semibold">{title}</p>
-                    <p className="mt-1 text-xs text-[#9fb9b2]">{badge}</p>
-                    <p className="mt-3 text-sm leading-6 text-[#c8d8d3]">{description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
           <div className="mt-8 grid gap-3 md:grid-cols-2">
             <Button asChild className="h-14 rounded-md bg-[#123b35] text-white hover:bg-[#0d2d28]">
               <Link href="/enterprise/university">
@@ -134,4 +109,3 @@ export default function EnterprisePage() {
     </main>
   )
 }
-
