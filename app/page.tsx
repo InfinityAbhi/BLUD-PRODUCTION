@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Head from "next/head"
-import { ArrowRight, BookOpenCheck, BriefcaseBusiness, Gauge, Layers3, Sparkles } from "lucide-react"
+import { ArrowRight, BookOpenCheck, BriefcaseBusiness, Building2, Gauge, Layers3, Sparkles } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
@@ -78,6 +78,13 @@ export default function EnterPage() {
                   ATS Score
                 </Button>
                 <Button
+                  variant="ghost"
+                  onClick={() => (window.location.href = "/enterprise")}
+                  className="hidden whitespace-nowrap text-[#526561] hover:bg-white/60 hover:text-[#10231f] lg:inline-flex"
+                >
+                  Enterprise
+                </Button>
+                <Button
                   variant="outline"
                   onClick={() => (window.location.href = "/auth/login")}
                   className="hidden whitespace-nowrap border-[#cfd9d3] bg-white/70 text-[#233b37] hover:bg-white sm:inline-flex"
@@ -125,6 +132,15 @@ export default function EnterPage() {
                   className="h-14 min-h-14 whitespace-nowrap rounded-md border-[#cbd8d1] bg-white/78 px-7 text-[#203632] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white"
                 >
                   Check Resume Fit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => (window.location.href = "/enterprise")}
+                  className="h-14 min-h-14 whitespace-nowrap rounded-md border-[#cbd8d1] bg-white/78 px-7 text-[#203632] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white"
+                >
+                  Enterprise Preview
+                  <Building2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>
