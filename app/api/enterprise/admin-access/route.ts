@@ -42,12 +42,15 @@ const adminConsolePayload: AdminConsolePayload = {
   ],
 }
 
+const defaultSuperAdminEmails = ["abhishek@bludai.app"]
+
 function getAllowedEmails() {
   const raw = process.env.BLUD_SUPER_ADMIN_EMAILS || process.env.SUPER_ADMIN_EMAILS || ""
-  return raw
+  const envEmails = raw
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean)
+  return Array.from(new Set([...defaultSuperAdminEmails, ...envEmails]))
 }
 
 function getBearerToken(request: NextRequest) {
@@ -95,4 +98,3 @@ export async function GET(request: NextRequest) {
     console: adminConsolePayload,
   })
 }
-

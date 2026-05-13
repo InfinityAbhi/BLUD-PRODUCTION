@@ -51,7 +51,6 @@ export default function EnterprisePage() {
               {[
                 ["University Programs", "Student access, resume templates, and institution subscriptions"],
                 ["Company Programs", "Job tracks, roadmap requirements, exams, and shortlists"],
-                ["Private Operations", "Administrative controls are restricted to approved BLUD operators"],
               ].map(([title, text]) => (
                 <div key={title} className="blud-card-motion rounded-md border border-[#dfe6dd] bg-white/82 p-5">
                   <p className="text-sm font-semibold text-[#172b27]">{title}</p>
