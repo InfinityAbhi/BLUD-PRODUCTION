@@ -42,13 +42,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
 
     // Listen for auth changes
+    // Listen for auth changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       setSession(session)
       setUser(session?.user ?? null)
       setLoading(false)
-
+    
       // Update user profile on sign in
       if (event === "SIGNED_IN" && session?.user) {
         await supabase.from("profiles").upsert({
