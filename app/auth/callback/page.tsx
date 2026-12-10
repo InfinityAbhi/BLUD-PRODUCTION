@@ -55,7 +55,9 @@ export default function AuthCallbackPage() {
 
         sessionResult = await Promise.race([
           supabase.auth.exchangeCodeForSession(code),
-          new Promise((_, reject) => setTimeout(() => reject(new Error("Code exchange timeout")), 10000)),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Code exchange timeout")), 10000)
+          ),
         ])
 
         if (sessionResult.error) {
